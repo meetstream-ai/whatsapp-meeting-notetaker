@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}WhatsApp Notetaker{% endblock %}</title>
+  <style>
+    /* MeetStream dashboard look: warm neutrals, orange accent, rounded cards. Light or dark follows the device. */
+    :root { color-scheme: light dark;
+      --bg: #fbf8f5; --card: #fff; --input: #fff; --text: #0f0f0f; --muted: #545454; --line: #ebe6e1;
+      --line-strong: #dcdcdc; --accent: #f97316; --accent-soft: #f973161f;
+      --action: #c2410c; --link: #c2410c; }  /* darker orange: 4.5:1 or more for text */
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0e0d0d; --card: #1a1816; --input: #1c1a18; --text: #f4efeb; --muted: #a8a29c;
+        --line: #ffffff17; --line-strong: #ffffff2e; --link: #fb923c; }
+    }
+    * { box-sizing: border-box; }
+    body { font: 15px/1.55 Geist, system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0;
+      background: var(--bg); color: var(--text); }
+    .top { display: flex; align-items: center; gap: .6rem; max-width: 44rem; margin: 0 auto; padding: 1.5rem 1rem .5rem; }
+    .mark { width: 28px; height: 28px; flex: none; display: block; }
+    .brand { font-size: 20px; font-weight: 750; letter-spacing: -.02em; }
+    .brand span { color: var(--accent); }
+    .product { color: var(--muted); font-size: 13px; font-weight: 600; border-left: 1px solid var(--line-strong); padding-left: .6rem; }
+    main { max-width: 44rem; margin: 0 auto; padding: .5rem 1rem 3rem; }
+    h1 { font-size: 22px; font-weight: 700; margin: 1rem 0 .4rem; letter-spacing: -.01em; }
+    h2 { font-size: 16px; font-weight: 700; margin: 0 0 .75rem; }
+    h3 { font-size: 14px; margin: 1.25rem 0 .4rem; }
+    section, .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 24px 20px;
+      margin: 1rem 0; box-shadow: 0 18px 40px -28px #0f0f0f59, 0 1px 2px #0f0f0f0a; position: relative; overflow: hidden; }
+    .card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px;
+      background: linear-gradient(90deg, var(--accent), #f9731633); }
+    label { display: block; margin: .9rem 0 .35rem; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    input[type=text], input[type=password], input[type=url], select { width: 100%; height: 40px; padding: 0 12px;
+      font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--line-strong); border-radius: 10px; }
+    input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .radio { font-size: 14px; font-weight: 400; color: var(--text); display: flex; gap: .55rem; align-items: center; margin: .45rem 0; }
+    input[type=radio] { accent-color: var(--accent); }
+    button, .button { margin-top: 1rem; min-height: 40px; padding: 0 16px; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 40px;
+      border: 0; border-radius: 10px; background: var(--action); color: #fff; text-decoration: none; display: inline-block;
+      cursor: pointer; box-shadow: inset 0 1px 0 #ffffff2e, 0 4px 14px #f9731647; }
+    button.plain { background: var(--card); color: var(--text); border: 1px solid var(--line-strong); box-shadow: none; line-height: 38px; }
+    a { color: var(--link); font-weight: 600; }
+    .note { color: var(--muted); font-size: 13.5px; }
+    .msg { padding: .7rem 1rem; border-radius: 10px; background: var(--accent-soft); border: 1px solid #f9731640; }
+    code { font-family: ui-monospace, "Cascadia Code", monospace; }
+    code.big { font-size: 1.6rem; letter-spacing: .1em; display: block; margin: .75rem 0; padding: .6rem 1rem;
+      background: var(--input); border: 1px solid var(--line-strong); border-radius: 10px; width: fit-content; }
+    ul { padding-left: 1.2rem; }
+    li { margin: .3rem 0; }
+  </style>
+</head>
+<body>
+<header class="top">
+  <svg class="mark" viewBox="0 0 28 28" aria-hidden="true">
+    <rect width="28" height="28" rx="7" fill="#f97316"/>
+    <rect x="5" y="12.5" width="9.5" height="10" rx="2" fill="#fff"/>
+    <path d="M16 6.2 L21.4 12.1 L16.6 14.4 Z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>
+  <span class="brand">meet<span>stream</span></span>
+  <span class="product">WhatsApp Notetaker</span>
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

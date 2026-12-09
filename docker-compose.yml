@@ -1,0 +1,15 @@
+# docker compose up -d   (reads .env)
+services:
+  notetaker:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_PATH: /data/notetaker.db  # wins over .env: only /data is writable in the container
+    ports:
+      - "8000:8000"
+    volumes:
+      - notetaker-data:/data
+    restart: unless-stopped
+
+volumes:
+  notetaker-data:

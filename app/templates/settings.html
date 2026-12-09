@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Settings · WhatsApp Notetaker{% endblock %}
+{% block body %}
+<h1>Your notetaker settings</h1>
+<p class="note">Notes go to WhatsApp number …{{ user.number[-4:] }}.
+  Send a meeting link to the notetaker and it joins.</p>
+{% if msg %}<p class="msg" role="status">{{ msg }}</p>{% endif %}
+
+<section>
+  <h2>Calendars</h2>
+  {% if calendars %}
+  <ul>
+    {% for c in calendars %}
+    <li>{{ c.account_id }} <span class="note">({{ 'Google' if c.provider == 'google' else 'Outlook' }})</span>
+      <form method="post" action="/calendar/disconnect" style="display:inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="provider" value="{{ c.provider }}">
+        <input type="hidden" name="account_id" value="{{ c.account_id }}">
+        <button class="plain" type="submit" style="margin:0 0 0 .5rem;padding:.2rem .6rem">Disconnect</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="note">No calendar connected. Connect one and its meetings get a bot automatically.</p>
+  {% endif %}
+  {% for provider, name in calendar_providers.items() %}
+  <a class="button" href="/calendar/connect/{{ provider }}">Connect {{ name }}</a>
+  {% endfor %}
+  {% if upcoming %}
+  <h3>Upcoming meetings with the notetaker</h3>
+  <ul>
+    {% for m in upcoming %}
+    <li>{{ m.title }} <span class="note">· {{ m.when }}</span>
+      <form method="post" action="/meetings/skip" style="display:inline">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="meeting_id" value="{{ m.id }}">
+        <button class="plain" type="submit" style="margin:0 0 0 .5rem;padding:.2rem .6rem">Skip</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="/settings/joining">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Which calendar meetings get a bot</label>
+    {% for value, name in join_rules.items() %}
+    <label class="radio"><input type="radio" name="join_rule" value="{{ value }}"
+      {% if user.join_rule == value %}checked{% endif %}> {{ name }}</label>
+    {% endfor %}
+    <p class="note">Bots are booked up to a day ahead, checked every 5 minutes, so a meeting created
+      at the last minute may be missed: send its link to the notetaker instead.
+      "Only meetings I organise" skips events that do not name their organiser.</p>
+    <button type="submit">Save joining rule</button>
+  </form>
+</section>
+
+<section>
+  <h2>AI service that writes your notes</h2>
+  <form method="post" action="/settings/ai">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="provider">Service</label>
+    <select id="provider" name="provider">
+      {% for value, name in providers.items() %}
+      <option value="{{ value }}" {% if user.ai_provider == value %}selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <label for="model">Model name</label>
+    <input id="model" type="text" name="model" value="{{ user.ai_model or '' }}" autocomplete="off">
+    <label for="api_key">API key</label>
+    <input id="api_key" type="password" name="api_key" autocomplete="off"
+           placeholder="{{ 'Saved: ' ~ key_hint ~ ' (leave empty to keep)' if key_hint else '' }}">
+    <label for="base_url">Address (OpenAI-compatible only)</label>
+    <input id="base_url" type="url" name="base_url" value="{{ user.ai_base_url or '' }}" placeholder="https://openrouter.ai/api/v1">
+    <p class="note">Your key is stored encrypted and never shown again in full.</p>
+    <button type="submit">Save AI service</button>
+  </form>
+</section>
+
+<section>
+  <h2>Who receives your notes</h2>
+  <form method="post" action="/settings/sharing">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for value, name in share_rules.items() %}
+    <label class="radio"><input type="radio" name="share_rule" value="{{ value }}"
+      {% if user.share_rule == value %}checked{% endif %}> {{ name }}</label>
+    {% endfor %}
+    <p class="note">Teammates are found by matching the people in the meeting to the calendar invite,
+      so a teammate needs a connected calendar, and a name that does not match is missed.
+      Meetings you send as a link on WhatsApp are not shared.
+      With your notes group, everyone in that group receives every meeting's notes.</p>
+    <button type="submit">Save sharing</button>
+  </form>
+</section>
+
+<section>
+  <h2>WhatsApp notes group</h2>
+  {% if user.wa_group_id %}
+  <p>Invite link: {% if user.wa_group_link %}<a href="{{ user.wa_group_link }}">{{ user.wa_group_link }}</a>{% else %}none yet{% endif %}</p>
+  <p class="note">Anyone with the link can join and will see your notes, so share it only with the right people
+    (up to 8). To use the group, choose it under "Who receives your notes".</p>
+  <form method="post" action="/group/link">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="plain" type="submit">Get invite link</button>
+  </form>
+  <form method="post" action="/group/delete">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="plain" type="submit">Delete group</button>
+  </form>
+  {% elif user.wa_group_request %}
+  <p>WhatsApp is creating your group. Reload this page in a minute.</p>
+  <form method="post" action="/group/delete">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="plain" type="submit">Cancel</button>
+  </form>
+  {% else %}
+  <p class="note">The notetaker can create a WhatsApp group and post your notes there. It cannot join a group
+    you already have: people join the new group with its invite link.</p>
+  <form method="post" action="/group/create">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Create notes group</button>
+  </form>
+  {% endif %}
+</section>
+
+<section>
+  <h2>Team</h2>
+  {% if team %}
+  <p>You are in <strong>{{ team.name }}</strong>. Invite code: <code>{{ team.invite_code }}</code></p>
+  <ul>
+    {% for m in members %}<li>{{ m.number }}{% if m.you %} (you){% endif %}{% if not m.email %} <span class="note">· no calendar connected</span>{% endif %}</li>{% endfor %}
+  </ul>
+  <form method="post" action="/team/leave">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="plain" type="submit">Leave team</button>
+  </form>
+  {% else %}
+  <form method="post" action="/team/create">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="name">Create a team</label>
+    <input id="name" type="text" name="name" maxlength="80">
+    <button type="submit">Create team</button>
+  </form>
+  <form method="post" action="/team/join">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="invite_code">Or join one with an invite code</label>
+    <input id="invite_code" type="text" name="invite_code" autocomplete="off">
+    <button type="submit">Join team</button>
+  </form>
+  {% endif %}
+</section>
+
+<section>
+  <form method="post" action="/logout">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="plain" type="submit">Sign out</button>
+  </form>
+</section>
+{% endblock %}

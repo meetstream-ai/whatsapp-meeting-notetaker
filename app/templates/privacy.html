@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Privacy · WhatsApp Notetaker{% endblock %}
+{% block body %}
+<h1>Privacy policy</h1>
+<p class="note">WhatsApp Notetaker · last updated 2 December 2026</p>
+
+<h2>What this service does</h2>
+<p>When you send it a meeting link, or connect a calendar, a bot run by MeetStream joins the meeting,
+  records the audio and turns it into a transcript. The transcript is sent to the AI service you chose,
+  which writes the meeting notes. The notes are sent to your WhatsApp number.</p>
+
+<h2>What is stored</h2>
+<ul>
+  <li>Your WhatsApp number, when you confirmed it, and when you last messaged the notetaker.</li>
+  <li>Your settings: AI service and model, your API key (encrypted), sharing and joining rules, team,
+    and the email addresses of calendars you connect.</li>
+  <li>Meeting notes, until an hour after they are delivered (in case WhatsApp reports a part undelivered and it must be sent again), and for at most 7 days.</li>
+  <li>A delivery record for each meeting (title, time, who received the notes and whether it worked),
+    without the notes themselves.</li>
+</ul>
+<p>Transcripts are not stored by this service. MeetStream deletes recordings and transcripts 48 hours
+  after the meeting.</p>
+
+<h2>Who else handles your data</h2>
+<ul>
+  <li><strong>MeetStream</strong>, which runs the meeting bot and makes the transcript.</li>
+  <li><strong>The AI service you choose</strong> (for example OpenAI, Anthropic or Google), which reads
+    the transcript to write the notes.</li>
+  <li><strong>Meta (WhatsApp)</strong>, which delivers the messages.</li>
+  <li><strong>Google or Microsoft</strong>, if you connect a calendar, so the notetaker can see which
+    meetings to join.</li>
+</ul>
+<p>Your data is not sold or used for advertising.</p>
+
+<h2>Recording consent</h2>
+<p>The bot announces itself in the meeting chat where the platform allows it. You are responsible for
+  telling other participants and getting their consent where the law requires it.</p>
+
+<h2>Deleting your data</h2>
+<p>Disconnect your calendars on the settings page, and send "stop" to remove the bot from a meeting.
+  To have your account and all stored data deleted, message the notetaker on WhatsApp asking for
+  deletion; it is done within 30 days.</p>
+{% endblock %}

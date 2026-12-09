@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign up · WhatsApp Notetaker{% endblock %}
+{% block body %}
+<div class="card">
+<h1>Get meeting notes on WhatsApp</h1>
+<p>Send this message to the notetaker from the WhatsApp number that should receive your notes.
+  It confirms the number is yours and that you want the notes.</p>
+<code class="big">{{ code }}</code>
+<a class="button" href="{{ wa_link }}">Open WhatsApp with this message</a>
+<p class="note">Or send it yourself to +{{ number }}. The code works once, for 10 minutes.
+  The notetaker then replies with a link to your settings.</p>
+<p class="note">Already signed up? Send <strong>login</strong> to the notetaker for a sign-in link.</p>
+</div>
+{% endblock %}

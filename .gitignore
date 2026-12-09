@@ -1,0 +1,14 @@
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+__pycache__/
+.venv/
+.pytest_cache/
+*.egg-info/
+.claude/settings.local.json
+.claude/launch.json
+brag-output-*/
+design_draft.md
+*.log

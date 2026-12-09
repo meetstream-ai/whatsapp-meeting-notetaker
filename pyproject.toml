@@ -1,0 +1,23 @@
+[project]
+name = "whatsapp-notetaker"
+version = "0.2.0"
+description = "Meeting notes from MeetStream bots, delivered on WhatsApp."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+    "pydantic-settings>=2.4",
+    "tzdata>=2024.1",
+    "cryptography>=43",
+    "jinja2>=3.1",
+    "itsdangerous>=2.2",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "respx>=0.21"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
